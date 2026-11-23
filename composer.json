@@ -22,7 +22,7 @@
     },
     "require-dev": {
         "laravel/framework": "^13.0",
-        "particle-academy/prism": "0.123",
+        "particle-academy/prism": ">=0.123 <1.0",
         "pestphp/pest": "^5.0"
     },
     "suggest": {

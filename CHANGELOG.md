@@ -12,6 +12,7 @@ upgrading.
 
 ### Changed
 
+- `require-dev` prism constraint widened from the exact `0.123` to `>=0.123 <1.0`, so the suite runs on the current Prism (now 0.150.0; 43 tests pass). The floor stays at 0.123, the GHSA-jc3v-v77r-9p38 fix. Prism is dev-only here (hosts pick their own version via `suggest`), so consumer action: none.
 - Rebranded the display name to Fancy Dev Kit (README and package description). Package names, the npm scope, URLs and the `fancy-ui` MCP id are unchanged.
 - **Docs:** `AGENTS.md` is now the guide to using this package (install, its entries on the Fancy MCP catalog server, API essentials, traps). The contributor notes it held moved to `CONTRIBUTING.md`, and `CLAUDE.md` is now a symlink to it. The README points to the MCP server and to `AGENTS.md`. No code changed; nothing to do.
 - CI: re-pin org third-party allowlist to 2614224
