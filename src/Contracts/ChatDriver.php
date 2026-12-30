@@ -21,6 +21,9 @@ use ParticleAcademy\TeachersAid\Chat\ToolDefinition;
  *      (native ones as document/image parts, extracted ones as text)
  *   2. our ToolDefinition[] -> the library's tool/function definitions
  *   3. the library's response -> ChatResponse, with any tool calls normalised
+ *      and its finish reason when available (stop or tool-calls for success,
+ *      any other non-null value for an incomplete response). Omitting the
+ *      reason preserves the behaviour of existing application drivers.
  *
  * A driver MUST NOT execute tools. It reports what the model asked for; the
  * agent decides whether to run it. That is what keeps the approval flow

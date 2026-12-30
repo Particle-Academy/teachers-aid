@@ -114,6 +114,7 @@ class PrismChatDriver implements ChatDriver
                 ),
                 $response->toolCalls,
             ),
+            finishReason: $response->finishReason->value,
         );
     }
 

@@ -56,6 +56,7 @@ $result = app(TeachersAid::class)->respondTo(
 );
 
 $result->reply;          // what to show the teacher
+$result->completed;      // false when a reported provider ending is incomplete
 $result->hasProposals(); // did it draft anything?
 $result->plan->toArray() // the diff to render for review
 ```
@@ -67,6 +68,18 @@ $refs = app(PlanApplier::class)->apply($plan);  // ref => new id
 ```
 
 `$result->plan` is JSON-serialisable both ways (`ChangePlan::fromArray()`), so the plan can sit in a session, a queue payload or a database row between proposing and approving.
+
+`PrismChatDriver` preserves the provider's finish reason. Refused, blocked,
+token-limited, paused, errored or otherwise incomplete responses return
+`completed: false` and a clear unfinished-turn notice in `reply`, rather than
+presenting partial text as a finished answer. Tools attached to that response
+are not run. Proposals from earlier successful steps remain pending for review;
+nothing is applied or retried automatically. The reported reason is available
+as `$result->finishReason` and as `finish_reason` in `toArray()`.
+
+An app driver that omits finish metadata keeps its existing behaviour and exact
+serialized shape. The existing `hitStepLimit` flag still reports the loop's
+step bound separately.
 
 ## Why propose-then-apply is structural
 
@@ -96,6 +109,15 @@ An unresolvable reference fails the entire plan rather than orphaning a row.
 ## Writing a driver
 
 Implement two methods. The driver does three translations and **must not execute tools** — it reports what the model asked for, and the agent decides.
+
+When the library supplies a finish reason, pass it as the optional third
+`ChatResponse` argument, for example
+`new ChatResponse($text, $calls, finishReason: 'stop')`. Use `stop` for a normal
+response or `tool-calls` for a response requesting the agent's tool loop.
+Every other non-null value, including an empty or unrecognized value, is treated
+as incomplete. The default `null` preserves drivers written before this metadata
+was supported. These strings belong to this seam; the agent does not import a
+provider SDK.
 
 ```php
 interface ChatDriver

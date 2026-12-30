@@ -78,12 +78,28 @@ class TeachersAid
 
         $reply = '';
         $steps = 0;
+        $finishReason = null;
 
         while ($steps < $this->maxSteps) {
             $steps++;
 
             /** @var ChatResponse $response */
             $response = $driver->send($messages, $tools);
+
+            $finishReason = $response->finishReason;
+
+            // A failed or partial response is neither an answer nor permission
+            // to execute its tool calls. Null keeps older app drivers working.
+            if ($finishReason !== null && ! in_array($finishReason, ['stop', 'tool-calls'], true)) {
+                return new TurnResult(
+                    self::unfinishedReply($finishReason),
+                    $plan,
+                    $steps,
+                    $steps >= $this->maxSteps,
+                    completed: false,
+                    finishReason: $finishReason,
+                );
+            }
 
             if ($response->text !== '') {
                 $reply = $response->text;
@@ -108,7 +124,21 @@ class TeachersAid
             }
         }
 
-        return new TurnResult($reply, $plan, $steps, $steps >= $this->maxSteps);
+        return new TurnResult($reply, $plan, $steps, $steps >= $this->maxSteps, finishReason: $finishReason);
+    }
+
+    private static function unfinishedReply(string $finishReason): string
+    {
+        $reason = match ($finishReason) {
+            'refusal' => 'the provider refused the request',
+            'content-filter' => 'the provider blocked its response',
+            'length' => 'the response reached the token limit',
+            'pause' => 'the provider paused before completing the response',
+            'error' => 'the provider reported an error',
+            default => 'the provider did not complete its response',
+        };
+
+        return "This turn is unfinished: {$reason}. No completed answer is available.";
     }
 
     public function name(): string

@@ -10,6 +10,16 @@ upgrading.
 
 ## [Unreleased]
 
+### Fixed
+
+- Provider refusals, blocked or token-limited replies and other incomplete
+  endings no longer appear as finished answers. The Prism driver preserves the
+  finish reason; the turn returns `completed: false` with a clear notice and
+  does not execute tool calls attached to that response. Earlier proposals stay
+  pending. Hosts can inspect `completed` and `finishReason`; existing app drivers
+  that omit finish metadata keep their current behaviour and serialized output.
+  No configuration change is required.
+
 ### Changed
 
 - `require-dev` prism constraint widened from the exact `0.123` to `>=0.123 <1.0`, so the suite runs on the current Prism (now 0.150.0; 43 tests pass). The floor stays at 0.123, the GHSA-jc3v-v77r-9p38 fix. Prism is dev-only here (hosts pick their own version via `suggest`), so consumer action: none.

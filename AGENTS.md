@@ -34,6 +34,13 @@ half is found with `search-components` (`teachers-aid-chat`, `plan-review`,
 - **`TeachersAid::respondTo(Message $message, $history)`** returns a turn
   result: `reply`, `hasProposals()`, and `plan` (a `ChangePlan`). Nothing has
   been written at that point.
+- With the Prism driver, inspect `completed` and `finishReason`: a refused,
+  blocked, cut-off or otherwise incomplete provider response yields an
+  unfinished-turn notice, not its partial text as an answer. That response's
+  tool calls are not executed. Earlier proposals stay pending. There is no
+  automatic retry. App drivers can supply optional normalized finish metadata
+  through `ChatResponse`; omitting it preserves their existing behaviour and
+  serialized result. `hitStepLimit` remains a separate loop-bound flag.
 - **`PlanApplier::apply($plan)`** is the only writer. It runs in one
   transaction, never publishes, resolves forward references (`$c1`) and returns
   `ref => new id`.

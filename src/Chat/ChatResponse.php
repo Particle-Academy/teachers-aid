@@ -9,10 +9,12 @@ final class ChatResponse
 {
     /**
      * @param  list<ToolCall>  $toolCalls
+     * @param  string|null  $finishReason  Normalized provider ending; null preserves a legacy driver's behaviour.
      */
     public function __construct(
         public readonly string $text = '',
         public readonly array $toolCalls = [],
+        public readonly ?string $finishReason = null,
     ) {
     }
 
