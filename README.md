@@ -80,6 +80,9 @@ as `$result->finishReason` and as `finish_reason` in `toArray()`.
 An app driver that omits finish metadata keeps its existing behaviour and exact
 serialized shape. The existing `hitStepLimit` flag still reports the loop's
 step bound separately.
+Old stored replies without `completed` remain ordinary replies. If a host reads
+saved turn arrays, treat only an explicit `completed: false` as this unfinished
+state; an absent flag does not mean unfinished.
 
 ## Why propose-then-apply is structural
 

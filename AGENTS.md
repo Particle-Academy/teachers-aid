@@ -41,6 +41,8 @@ half is found with `search-components` (`teachers-aid-chat`, `plan-review`,
   automatic retry. App drivers can supply optional normalized finish metadata
   through `ChatResponse`; omitting it preserves their existing behaviour and
   serialized result. `hitStepLimit` remains a separate loop-bound flag.
+  Old stored replies without a `completed` flag must not be treated as unfinished;
+  only an explicit `false` marks this state.
 - **`PlanApplier::apply($plan)`** is the only writer. It runs in one
   transaction, never publishes, resolves forward references (`$c1`) and returns
   `ref => new id`.

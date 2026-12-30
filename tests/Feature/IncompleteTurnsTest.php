@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace ParticleAcademy\TeachersAid\Tests\Feature\IncompleteTurnsTest;
 
 use ParticleAcademy\TeachersAid\Agent\TeachersAid;
+use ParticleAcademy\TeachersAid\Agent\TurnResult;
 use ParticleAcademy\TeachersAid\Chat\ChatResponse;
 use ParticleAcademy\TeachersAid\Chat\Message;
 use ParticleAcademy\TeachersAid\Chat\ToolCall;
 use ParticleAcademy\TeachersAid\Drivers\PrismChatDriver;
+use ParticleAcademy\TeachersAid\Plan\ChangePlan;
 use ParticleAcademy\TeachersAid\Tests\Fixtures\ScriptedDriver;
 use ParticleAcademy\TeachersAid\Tests\Fixtures\FakeCourse;
 use Prism\Prism\Enums\FinishReason;
@@ -143,4 +145,19 @@ test('an app driver that omits finish metadata keeps its exact serialized output
         'steps' => 2,
         'hit_step_limit' => false,
     ], $result->toArray());
+});
+
+test('an old stored reply without completion metadata remains completed', function (): void {
+    $saved = [
+        'reply' => 'A stored answer.',
+        'plan' => ['operations' => [], 'summary' => [], 'count' => 0],
+        'steps' => 1,
+        'hit_step_limit' => false,
+    ];
+    // The existing constructor remains usable with the fields old hosts saved.
+    $loaded = new TurnResult($saved['reply'], ChangePlan::fromArray($saved['plan']), $saved['steps'], $saved['hit_step_limit']);
+
+    $this->assertTrue($loaded->completed);
+    $this->assertNull($loaded->finishReason);
+    $this->assertSame($saved, $loaded->toArray());
 });
