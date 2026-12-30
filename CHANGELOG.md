@@ -10,6 +10,8 @@ upgrading.
 
 ## [Unreleased]
 
+## 0.3.1 — 2026-12-30
+
 ### Fixed
 
 - Provider refusals, blocked or token-limited replies and other incomplete
